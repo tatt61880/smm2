@@ -66,10 +66,13 @@
 
   function savePreferences() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({
-        viewers: selectedViewerIds(),
-        urlOnly: urlOnly.checked,
-      }));
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          viewers: selectedViewerIds(),
+          urlOnly: urlOnly.checked,
+        }),
+      );
     } catch {
       // Preferences are optional; the pasted text is never stored.
     }
@@ -94,10 +97,7 @@
     if (onlyUrl) {
       anchor.textContent = link.url;
     } else {
-      anchor.append(
-        element('span', 'viewer-link-name', `${link.name} ↗`),
-        element('span', 'viewer-link-note', link.note)
-      );
+      anchor.append(element('span', 'viewer-link-name', `${link.name} ↗`), element('span', 'viewer-link-note', link.note));
     }
     return anchor;
   }
@@ -122,7 +122,9 @@
     if (!selected.length) {
       card.append(element('p', 'no-viewer-note', 'Select a viewer above to generate links.'));
     } else if (!links.length) {
-      card.append(element('p', 'no-viewer-note', 'The selected viewer supports course codes only. Select a maker-compatible viewer above.'));
+      card.append(
+        element('p', 'no-viewer-note', 'The selected viewer supports course codes only. Select a maker-compatible viewer above.'),
+      );
     } else if (entry.type === 'maker' && selected.includes('thumbnail')) {
       card.append(element('p', 'no-viewer-note', 'Course thumbnails are available for course codes only.'));
     }
@@ -146,9 +148,15 @@
     summary.textContent = extracted.duplicates ? `${counts} · ${plural(extracted.duplicates, 'duplicate')} removed` : counts;
     const fragment = document.createDocumentFragment();
     if (!currentCodes.length) {
-      fragment.append(element('p', 'empty-state', input.value.trim()
-        ? 'No codes found. Use a 9-character code such as 7WC-8BR-XBG. A, E, I, O, U and Z are not used in SMM2 codes.'
-        : 'Paste a post, a viewer URL, or a list of codes above. Your links will appear here.'));
+      fragment.append(
+        element(
+          'p',
+          'empty-state',
+          input.value.trim()
+            ? 'No codes found. Use a 9-character code such as 7WC-8BR-XBG. A, E, I, O, U and Z are not used in SMM2 codes.'
+            : 'Paste a post, a viewer URL, or a list of codes above. Your links will appear here.',
+        ),
+      );
     } else if (urlOnly.checked) {
       const list = element('ul', 'url-list');
       for (const { links } of entries) {
@@ -164,7 +172,13 @@
       } else {
         const unsupported = entries.filter(({ links }) => !links.length).length;
         if (unsupported) {
-          fragment.append(element('p', 'no-viewer-note', `${plural(unsupported, 'maker code')} cannot be linked with the selected viewer. Select a maker-compatible viewer above.`));
+          fragment.append(
+            element(
+              'p',
+              'no-viewer-note',
+              `${plural(unsupported, 'maker code')} cannot be linked with the selected viewer. Select a maker-compatible viewer above.`,
+            ),
+          );
         }
       }
     } else {
@@ -184,9 +198,7 @@
     }
 
     const activeElement = document.activeElement;
-    const inputSelection = activeElement === input
-      ? { start: input.selectionStart, end: input.selectionEnd }
-      : null;
+    const inputSelection = activeElement === input ? { start: input.selectionStart, end: input.selectionEnd } : null;
     const temporary = element('textarea', 'clipboard-buffer');
     temporary.value = text;
     temporary.setAttribute('readonly', '');

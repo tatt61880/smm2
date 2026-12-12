@@ -66,11 +66,10 @@
   }
 
   function extractCodes(input) {
-    const text = input
-      .normalize('NFKC')
-      .replace(/[\u2010-\u2015\u2212\uFE58\uFE63]/g, '-');
+    const text = input.normalize('NFKC').replace(/[\u2010-\u2015\u2212\uFE58\uFE63]/g, '-');
     // Spaces and tabs may separate groups; newlines must never join separate IDs.
-    const pattern = /(?<![A-Z0-9_])([B-DF-HJ-NP-TV-Y0-9]{3})(?:[ \t]*-[ \t]*|[ \t]+)?([B-DF-HJ-NP-TV-Y0-9]{3})(?:[ \t]*-[ \t]*|[ \t]+)?([B-DF-HJ-NP-TV-Y0-9]{3})(?![A-Z0-9_])/gi;
+    const pattern =
+      /(?<![A-Z0-9_])([B-DF-HJ-NP-TV-Y0-9]{3})(?:[ \t]*-[ \t]*|[ \t]+)?([B-DF-HJ-NP-TV-Y0-9]{3})(?:[ \t]*-[ \t]*|[ \t]+)?([B-DF-HJ-NP-TV-Y0-9]{3})(?![A-Z0-9_])/gi;
     const byCode = new Map();
     let occurrences = 0;
 
