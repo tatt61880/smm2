@@ -352,6 +352,12 @@ input[type='checkbox'] {
   background-color: #f4edf9;
 }
 
+.code-warning {
+  font-size: 0.875rem;
+  color: #944200;
+  overflow-wrap: anywhere;
+}
+
 .duplicate-note {
   font-size: 0.75rem;
   color: #67778d;

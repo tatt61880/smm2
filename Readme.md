@@ -53,9 +53,9 @@ Repeated codes are combined in first-appearance order. The result summary shows
 course, maker, link, and duplicate counts separately. Separate lines are never
 joined to invent a code.
 
-The tool recognizes code-shaped text and decodes the course/maker flag. As in
-the original tool, it does not validate the code checksum or confirm that the
-course or maker exists. Availability is determined by the linked service.
+A warning appears if a code fails the format or checksum check. Its links
+remain available. Passing the check does not guarantee that the course or maker
+exists. Availability is determined by the linked service.
 
 ## Privacy and external services
 

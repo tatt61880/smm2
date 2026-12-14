@@ -37,14 +37,22 @@
     }),
   ]);
 
-  function getCodeType(rawCode) {
+  function decodeCode(rawCode) {
     let value = 0n;
     for (const character of [...rawCode].reverse()) {
       value = value * 30n + BigInt(alphabet.indexOf(character));
     }
 
-    // SMM2 stores the course/maker flag at bit 13 of its little-endian base-30 code.
-    return (value >> 13n) & 1n ? 'maker' : 'course';
+    return value;
+  }
+
+  // https://github.com/kinnay/NintendoClients/wiki/Data-Store-Codes#super-mario-maker-2
+  function hasValidChecksum(rawCode) {
+    const value = decodeCode(rawCode);
+    if (value >> 40n !== 8n || !(value & 0x1000n)) return false;
+    // Only the low six bits of the decoded ID enter the checksum.
+    const low = ((value >> 14n) ^ 0x1580e07cn) & 63n;
+    return ((value >> 34n) & 63n) === ((low - 31n) & 63n);
   }
 
   function hasExtraCodeGroup(text, index, direction) {
@@ -89,7 +97,8 @@
       byCode.set(rawCode, {
         code: `${rawCode.slice(0, 3)}-${rawCode.slice(3, 6)}-${rawCode.slice(6)}`,
         rawCode,
-        type: getCodeType(rawCode),
+        // Bit 13 distinguishes makers from courses.
+        type: (decodeCode(rawCode) >> 13n) & 1n ? 'maker' : 'course',
         count: 1,
       });
     }
@@ -109,7 +118,7 @@
       }));
   }
 
-  const api = Object.freeze({ viewers, extractCodes, getLinks });
+  const api = Object.freeze({ viewers, extractCodes, getLinks, hasValidChecksum });
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

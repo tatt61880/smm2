@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { viewers, extractCodes, getLinks } = window.Smm2Tool;
+  const { viewers, extractCodes, getLinks, hasValidChecksum } = window.Smm2Tool;
   const storageKey = 'smm2-tool-preferences-v1';
   const input = document.getElementById('input-text');
   const viewerOptions = [...document.querySelectorAll('input[name="viewer"]')];
@@ -113,6 +113,9 @@
     heading.append(element('code', 'code-label', entry.code), kind, copy);
     card.append(heading);
 
+    if (!hasValidChecksum(entry.rawCode)) {
+      card.append(element('p', 'code-warning', 'Possible typo. Check this code against the original.'));
+    }
     if (entry.count > 1) {
       card.append(element('p', 'duplicate-note', `Found ${entry.count} times · shown once`));
     }
@@ -158,6 +161,10 @@
         ),
       );
     } else if (urlOnly.checked) {
+      const suspect = currentCodes.filter((entry) => !hasValidChecksum(entry.rawCode));
+      if (suspect.length) {
+        fragment.append(element('p', 'code-warning', 'Check for typos in ' + suspect.map((entry) => entry.code).join(', ') + '.'));
+      }
       const list = element('ul', 'url-list');
       for (const { links } of entries) {
         for (const link of links) {

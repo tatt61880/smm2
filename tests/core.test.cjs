@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { viewers, extractCodes, getLinks } = require('../src/core.js');
+const { viewers, extractCodes, getLinks, hasValidChecksum } = require('../src/core.js');
 
 function firstEntry(input) {
   const { codes } = extractCodes(input);
@@ -163,4 +163,14 @@ test('honors the selected viewers and ignores unknown or repeated IDs', () => {
     getLinks(entry, ['unknown-viewer', 'cyzon', 'cyzon']).map(({ url }) => url),
     ['https://mm2list.cyzon.us/cached-view/7WC8BRXBG']
   );
+});
+
+test('checks the fixed bits and checksum without suppressing links', () => {
+  for (const code of ['7WC8BRXBG', '2J53K2Y9G', 'NGDSJG21H', 'S11N5LHYF', 'XL272J7GF']) {
+    assert.equal(hasValidChecksum(code), true, code);
+  }
+  for (const code of ['7WC8BRXXG', '000000000', 'YYYYYYYYY']) {
+    assert.equal(hasValidChecksum(code), false, code);
+    assert.equal(getLinks(firstEntry(code), ['wizulus']).length, 1);
+  }
 });
