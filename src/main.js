@@ -12,6 +12,7 @@
   const copyUrlsButton = document.getElementById('copy-urls');
   const copyCodesButton = document.getElementById('copy-codes');
   const clearButton = document.getElementById('input-clear');
+  let copyRequest = 0;
   let currentCodes = [];
   let currentUrls = [];
 
@@ -135,6 +136,7 @@
   }
 
   function update() {
+    copyRequest++;
     const extracted = extractCodes(input.value);
     const selected = selectedViewerIds();
     const courseCount = extracted.codes.filter((entry) => entry.type === 'course').length;
@@ -195,15 +197,18 @@
   }
 
   async function copyText(text, message) {
+    const request = ++copyRequest;
+    actionStatus.textContent = '';
     try {
       if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(text);
-      actionStatus.textContent = message;
+      if (request === copyRequest) actionStatus.textContent = message;
       return;
     } catch {
       // A local file or a browser permission can block the Clipboard API.
     }
 
+    if (request !== copyRequest) return;
     const activeElement = document.activeElement;
     const inputSelection = activeElement === input ? { start: input.selectionStart, end: input.selectionEnd } : null;
     const temporary = element('textarea', 'clipboard-buffer');
@@ -221,6 +226,7 @@
       if (activeElement) activeElement.focus({ preventScroll: true });
       if (inputSelection) input.setSelectionRange(inputSelection.start, inputSelection.end);
     }
+    if (request !== copyRequest) return;
     actionStatus.textContent = copied ? message : 'Copy was blocked by your browser. Select and copy the codes or links manually.';
   }
 })();
