@@ -18,17 +18,33 @@
 
   document.getElementById('version-info').textContent = 'Version 2026.10.25';
   restorePreferences();
-  input.addEventListener('input', update);
+  const undoButton = document.getElementById('input-undo');
+  let previousInput = null;
+  function finishEdit() {
+    previousInput = null;
+    undoButton.hidden = true;
+    update();
+  }
+  function replaceInput(text) {
+    if (text !== input.value) {
+      previousInput = input.value;
+      undoButton.hidden = false;
+      input.value = text;
+      update();
+    }
+    input.focus();
+  }
+  input.addEventListener('input', finishEdit);
+  undoButton.addEventListener('click', () => {
+    if (previousInput === null) return;
+    input.value = previousInput;
+    finishEdit();
+    input.focus();
+  });
   document.getElementById('input-example').addEventListener('click', () => {
-    input.value = 'Course: 7WC-8BR-XBG\nMaker: XL2-72J-7GF\nThe same course, pasted again: ７ＷＣ－８ＢＲ－ＸＢＧ';
-    update();
-    input.focus();
+    replaceInput('Course: 7WC-8BR-XBG\nMaker: XL2-72J-7GF\nThe same course, pasted again: ７ＷＣ－８ＢＲ－ＸＢＧ');
   });
-  clearButton.addEventListener('click', () => {
-    input.value = '';
-    update();
-    input.focus();
-  });
+  clearButton.addEventListener('click', () => replaceInput(''));
   for (const control of [...viewerOptions, urlOnly]) {
     control.addEventListener('change', () => {
       savePreferences();
