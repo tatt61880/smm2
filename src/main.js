@@ -15,6 +15,7 @@
   let copyRequest = 0;
   let currentCodes = [];
   let currentUrls = [];
+  let lastResult = null;
 
   document.getElementById('version-info').textContent = 'Version 2026.10.25';
   restorePreferences();
@@ -155,6 +156,12 @@
     copyRequest++;
     const extracted = extractCodes(input.value);
     const selected = selectedViewerIds();
+    clearButton.disabled = !input.value;
+    actionStatus.textContent = '';
+    // Include the empty-state message and the first occurrence order in the render key.
+    const key = JSON.stringify([extracted.codes, selected, urlOnly.checked, input.value.trim() !== '']);
+    if (key === lastResult) return;
+    lastResult = key;
     const courseCount = extracted.codes.filter((entry) => entry.type === 'course').length;
     const makerCount = extracted.codes.length - courseCount;
     const entries = extracted.codes.map((entry) => ({ entry, links: getLinks(entry, selected) }));
@@ -162,9 +169,6 @@
     currentUrls = entries.flatMap(({ links }) => links.map((link) => link.url));
     copyUrlsButton.disabled = !currentUrls.length;
     copyCodesButton.disabled = !currentCodes.length;
-    clearButton.disabled = !input.value;
-    actionStatus.textContent = '';
-
     const counts = `${plural(courseCount, 'course')} · ${plural(makerCount, 'maker')} · ${plural(currentUrls.length, 'link')}`;
     summary.textContent = extracted.duplicates ? `${counts} · ${plural(extracted.duplicates, 'duplicate')} removed` : counts;
     const fragment = document.createDocumentFragment();
