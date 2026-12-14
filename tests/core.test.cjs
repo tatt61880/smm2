@@ -174,3 +174,23 @@ test('checks the fixed bits and checksum without suppressing links', () => {
     assert.equal(getLinks(firstEntry(code), ['wizulus']).length, 1);
   }
 });
+
+test('prose resembling an ID group does not hide a complete code', () => {
+  for (const text of ['Try 7WC-8BR-XBG', 'Try 7WC 8BR XBG', 'Try 7WC - 8BR - XBG now', 'Try 7WC8BRXBG']) {
+    assert.equal(firstEntry(text).code, '7WC-8BR-XBG', text);
+  }
+});
+
+test('accepts dashes between complete codes with spaces inside', () => {
+  for (const a of ['7WC-8BR-XBG', '7WC8BRXBG', '7WC 8BR XBG', '7WC 8BR-XBG']) {
+    for (const b of ['XL2-72J-7GF', 'XL272J7GF', 'XL2 72J 7GF', 'XL2-72J 7GF']) {
+      const text = a + ' - ' + b;
+      assert.deepEqual(extractCodes(text).codes.map(({ rawCode }) => rawCode), ['7WC8BRXBG', 'XL272J7GF'], text);
+    }
+  }
+});
+
+test('long horizontal gaps still stop at line boundaries', () => {
+  const text = '7WC' + ' '.repeat(10000) + '\n8BR XBG';
+  assert.equal(extractCodes(text).codes.length, 0);
+});

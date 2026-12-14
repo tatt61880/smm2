@@ -55,39 +55,62 @@
     return ((value >> 34n) & 63n) === ((low - 31n) & 63n);
   }
 
-  function hasExtraCodeGroup(text, index, direction) {
-    let cursor = index;
-    let groups = 0;
-    while (true) {
-      while (text[cursor] === ' ' || text[cursor] === '\t') cursor += direction;
-      if (text[cursor] !== '-') break;
-      cursor += direction;
-      while (text[cursor] === ' ' || text[cursor] === '\t') cursor += direction;
-      const start = cursor;
-      while (text[cursor] && alphabet.includes(text[cursor].toUpperCase())) cursor += direction;
-      const length = Math.abs(cursor - start);
-      if (!length || length % 3 || /[A-Z0-9_]/i.test(text[cursor] || '')) break;
-      groups += length / 3;
+  // Choose non-overlapping codes in a run of groups. Never discard just part of a
+  // hyphenated token: four groups are malformed, six can be two complete IDs.
+  function* splitCodes(groups) {
+    const best = [];
+    best[groups.length] = { count: 0, valid: 0, spaces: 0 };
+    let nextWord = groups.length;
+    for (let i = groups.length - 1; i >= 0; i--) {
+      if (groups[i + 1]?.separator === ' ') nextWord = i + 1;
+      if (groups[i].separator === ' ') best[i] = { ...best[nextWord], code: null, next: nextWord };
+      const tail = best[i + 3];
+      if (!tail || groups[i].separator === '' || groups[i + 3]?.separator === '') continue;
+
+      const code = groups[i].text + groups[i + 1].text + groups[i + 2].text;
+      const count = tail.count + 1;
+      const valid = tail.valid + Number(hasValidChecksum(code));
+      const spaces = tail.spaces + Number(groups[i + 1].separator === ' ') + Number(groups[i + 2].separator === ' ');
+      const other = best[i];
+      // Prefer more IDs, then plausible checksums, fewer internal spaces, then the earlier spelling.
+      if (
+        !other ||
+        count > other.count ||
+        (count === other.count && (valid > other.valid || (valid === other.valid && spaces <= other.spaces)))
+      ) {
+        best[i] = { count, valid, spaces, code, next: i + 3 };
+      }
     }
-    // Three extra groups are another complete code, not a malformed extension.
-    return groups % 3 !== 0;
+    for (let i = 0; i < groups.length; i = best[i].next) {
+      if (best[i].code) yield best[i].code;
+    }
+  }
+
+  function* findCodes(text) {
+    const token = /(?<![A-Z0-9_])(?:[B-DF-HJ-NP-TV-Y0-9]{3}){1,3}(?![A-Z0-9_])/gi;
+    let end = 0;
+    let groups = [];
+    for (const match of text.matchAll(token)) {
+      const gap = text.slice(end, match.index);
+      if (!/^[ \t]*(?:-[ \t]*)?$/u.test(gap)) {
+        yield* splitCodes(groups);
+        groups = [];
+      }
+      const separator = groups.length && gap.includes('-') ? '-' : ' ';
+      for (let i = 0; i < match[0].length; i += 3) {
+        groups.push({ text: match[0].slice(i, i + 3).toUpperCase(), separator: i === 0 ? separator : '' });
+      }
+      end = match.index + match[0].length;
+    }
+    yield* splitCodes(groups);
   }
 
   function extractCodes(input) {
     const text = input.normalize('NFKC').replace(/[\u2010-\u2015\u2212\uFE58\uFE63]/g, '-');
-    // Spaces and tabs may separate groups; newlines must never join separate IDs.
-    const pattern =
-      /(?<![A-Z0-9_])([B-DF-HJ-NP-TV-Y0-9]{3})(?:[ \t]*-[ \t]*|[ \t]+)?([B-DF-HJ-NP-TV-Y0-9]{3})(?:[ \t]*-[ \t]*|[ \t]+)?([B-DF-HJ-NP-TV-Y0-9]{3})(?![A-Z0-9_])/gi;
     const byCode = new Map();
     let occurrences = 0;
 
-    for (const match of text.matchAll(pattern)) {
-      // Reject a fragment of a longer, spaced, hyphen-separated code.
-      if (hasExtraCodeGroup(text, match.index - 1, -1) || hasExtraCodeGroup(text, match.index + match[0].length, 1)) {
-        continue;
-      }
-
-      const rawCode = (match[1] + match[2] + match[3]).toUpperCase();
+    for (const rawCode of findCodes(text)) {
       occurrences += 1;
       if (byCode.has(rawCode)) {
         byCode.get(rawCode).count += 1;
