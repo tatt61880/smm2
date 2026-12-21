@@ -125,3 +125,7 @@ Viewer routes were checked against the services on 2026-10-25.
 - [SMM2 code format](https://github.com/kinnay/NintendoClients/wiki/Data-Store-Codes#super-mario-maker-2)
 
 This tool links to independent services. Their implementations and assets are hosted separately.
+
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。
