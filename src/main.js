@@ -9,6 +9,7 @@
   const result = document.getElementById('result');
   const summary = document.getElementById('result-summary');
   const actionStatus = document.getElementById('action-status');
+  const manualCopy = document.getElementById('manual-copy');
   const copyUrlsButton = document.getElementById('copy-urls');
   const copyCodesButton = document.getElementById('copy-codes');
   const clearButton = document.getElementById('input-clear');
@@ -153,11 +154,10 @@
   }
 
   function update() {
-    copyRequest++;
+    resetCopy();
     const extracted = extractCodes(input.value);
     const selected = selectedViewerIds();
     clearButton.disabled = !input.value;
-    actionStatus.textContent = '';
     // Include the empty-state message and the first occurrence order in the render key.
     const key = JSON.stringify([extracted.codes, selected, urlOnly.checked, input.value.trim() !== '']);
     if (key === lastResult) return;
@@ -216,9 +216,16 @@
     result.replaceChildren(fragment);
   }
 
-  async function copyText(text, message) {
-    const request = ++copyRequest;
+  function resetCopy() {
+    copyRequest++;
     actionStatus.textContent = '';
+    manualCopy.hidden = true;
+    manualCopy.value = '';
+  }
+
+  async function copyText(text, message) {
+    resetCopy();
+    const request = copyRequest;
     try {
       if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(text);
@@ -247,6 +254,14 @@
       if (inputSelection) input.setSelectionRange(inputSelection.start, inputSelection.end);
     }
     if (request !== copyRequest) return;
-    actionStatus.textContent = copied ? message : 'Copy was blocked by your browser. Select and copy the codes or links manually.';
+    if (copied) {
+      actionStatus.textContent = message;
+      return;
+    }
+    actionStatus.textContent = 'Automatic copy failed. Copy the selected text below.';
+    manualCopy.value = text;
+    manualCopy.hidden = false;
+    manualCopy.focus();
+    manualCopy.select();
   }
 })();

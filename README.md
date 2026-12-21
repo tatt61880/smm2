@@ -73,8 +73,8 @@ there are no runtime dependencies. You can also serve the directory with any
 static HTTP server.
 
 Clipboard copying uses the browser Clipboard API, with a fallback for local
-files and restricted contexts. If both are blocked, the tool reports that the
-copy failed so you can select and copy the results manually.
+files and restricted contexts. If both are blocked, the tool displays the
+requested text with everything selected so you can copy it manually.
 
 ## Development
 
