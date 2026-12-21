@@ -542,6 +542,8 @@ input[type='checkbox'] {
 
 @media (width <= 420px) {
   .input-panel > .section-heading {
+    /* ボタンを10px上げても、折り返した行の上に6pxの余白を残す。 */
+    row-gap: 16px;
     align-items: flex-start;
   }
 
