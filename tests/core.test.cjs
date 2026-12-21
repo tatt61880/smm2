@@ -181,6 +181,20 @@ test('prose resembling an ID group does not hide a complete code', () => {
   }
 });
 
+test('prefers a valid code in prose over two overlapping false matches', () => {
+  const entry = firstEntry('Try 7WC-8BR-XBG 100 pts');
+  assert.equal(entry.code, '7WC-8BR-XBG');
+  assert.equal(entry.type, 'course');
+  assert.equal(getLinks(entry, ['wizulus', 'smm2-viewer', 'cyzon']).length, 3);
+  assert.equal(firstEntry('Try NGD-SJG-21H 100 pts').code, 'NGD-SJG-21H');
+});
+
+test('keeps a separate typo alongside a valid code in prose', () => {
+  const result = extractCodes('Try 7WC-8BR-XBG 100 pts\n7WC-8BR-XXG');
+  assert.deepEqual(result.codes.map(({ code }) => code), ['7WC-8BR-XBG', '7WC-8BR-XXG']);
+  assert.equal(hasValidChecksum(result.codes[1].rawCode), false);
+});
+
 test('accepts dashes between complete codes with spaces inside', () => {
   for (const a of ['7WC-8BR-XBG', '7WC8BRXBG', '7WC 8BR XBG', '7WC 8BR-XBG']) {
     for (const b of ['XL2-72J-7GF', 'XL272J7GF', 'XL2 72J 7GF', 'XL2-72J 7GF']) {

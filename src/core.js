@@ -72,11 +72,11 @@
       const valid = tail.valid + Number(hasValidChecksum(code));
       const spaces = tail.spaces + Number(groups[i + 1].separator === ' ') + Number(groups[i + 2].separator === ' ');
       const other = best[i];
-      // Prefer more IDs, then plausible checksums, fewer internal spaces, then the earlier spelling.
+      // Prefer more valid checksums, then more IDs, fewer internal spaces, then the earlier spelling.
       if (
         !other ||
-        count > other.count ||
-        (count === other.count && (valid > other.valid || (valid === other.valid && spaces <= other.spaces)))
+        valid > other.valid ||
+        (valid === other.valid && (count > other.count || (count === other.count && spaces <= other.spaces)))
       ) {
         best[i] = { count, valid, spaces, code, next: i + 3 };
       }
