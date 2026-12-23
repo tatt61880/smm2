@@ -2,6 +2,7 @@
   'use strict';
 
   const dialog = document.getElementById('icon-animation');
+  const defaultLabel = dialog.getAttribute('aria-label');
   const canvas = dialog.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!dialog.showModal || !ctx) return;
@@ -36,6 +37,7 @@
     const { scrollX, scrollY } = window;
 
     dialog.classList.toggle('from-pointer', pointer);
+    dialog.setAttribute('aria-label', scene.label ?? defaultLabel);
     dialog.showModal();
     const { clientWidth: w, clientHeight: h } = canvas;
     const density = Math.min(devicePixelRatio, 3, 2880 / Math.max(w, h));
@@ -207,7 +209,8 @@
     ctx.stroke();
   }
 
-  const course = ['7WC', '8BR', 'XBG'];
+  const makerId = 'VX4-FJ9-JDF';
+  const makerIdGroups = makerId.split('-');
   const interval = 0.86;
 
   function codeBlock(elapsed) {
@@ -231,7 +234,6 @@
       ctx.fillRect((i - 1) * 25 - 6, -6, 12, 12);
     }
     ctx.restore();
-    // 入力欄の内容は参照せず、「Try an example」と同じコースIDを使う。
     ctx.font = 'bold 54px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -247,7 +249,7 @@
       ctx.save();
       ctx.translate(mix(214, x, amount), mix(-206, -270, amount) - 92 * amount * (1 - amount));
       ctx.scale(amount, amount);
-      ctx.fillText(course[i], 0, 0);
+      ctx.fillText(makerIdGroups[i], 0, 0);
       ctx.restore();
     }
   }
@@ -282,5 +284,5 @@
     }
   }
 
-  attach('.profile-icon', { width: 550, height: 770, duration: 4.65, still: 3.58, draw: drawAuthor });
+  attach('.profile-icon', { label: `Tatt's Maker ID: ${makerId}`, width: 550, height: 770, duration: 4.65, still: 3.58, draw: drawAuthor });
 })();
