@@ -115,6 +115,8 @@ rewrites HTML asset references when deploying to GitHub Pages. Do not replace
 these script tags with relative JavaScript imports unless the hashing script is
 also updated to rewrite those imports.
 
+The header shows the date the Pages workflow built the site, in Japan Standard Time (JST). Local copies show `LOCAL`.
+
 ## References
 
 Viewer routes were checked against the services on 2026-10-25.

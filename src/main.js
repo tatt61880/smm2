@@ -18,7 +18,6 @@
   let currentUrls = [];
   let lastResult = null;
 
-  document.getElementById('version-info').textContent = 'Version 2026.10.25';
   restorePreferences();
   const undoButton = document.getElementById('input-undo');
   let previousInput = null;
