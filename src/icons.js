@@ -166,4 +166,121 @@
   }
 
   attach('#logo', { width: 264, height: 216, duration: 4.15, still: 2.24, draw: drawLogo });
+
+  // 原画の上端で見切れている緑の子。水色の子の6分の1の体積で、原画の視点から投影する。
+  function jumper(lift) {
+    const unit = 102 / Math.cbrt(36);
+    const diagonal = unit * Math.SQRT1_2;
+    function point(a, b, z = 0.5) {
+      const f = 980 / (980 - diagonal * (z - a));
+      return [214.5 + diagonal * (a + z) * f, 65 + (-22 - lift + unit * (b - 1)) * f];
+    }
+    function face(color, ...points) {
+      ctx.beginPath();
+      for (const p of points) ctx.lineTo(...point(...p));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.stroke();
+    }
+    const ink = '#004e00';
+    const side = '#03ad03';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1;
+    ctx.lineJoin = 'round';
+    face(side, [-1.5, 0], [-0.5, 0], [-0.5, 0, -0.5], [-1.5, 0, -0.5]);
+    face(side, [0.5, 0], [1.5, 0], [1.5, 0, -0.5], [0.5, 0, -0.5]);
+    face(side, [-0.5, 1], [0.5, 1], [0.5, 1, -0.5], [-0.5, 1, -0.5]);
+    face('#918845', [0.5, 0], [0.5, 0, 0.16], [0.92, 1, 0.16], [0.92, 1]);
+    face(side, [-0.5, 0], [-0.5, 1], [-0.5, 1, -0.5], [-0.5, 0, -0.5]);
+    face('#ffff8a', [-0.5, 0], [-0.5, 0, 0.16], [-0.92, 1, 0.16], [-0.92, 1]);
+    face(side, [-1.5, -1], [-1.5, 0], [-1.5, 0, -0.5], [-1.5, -1, -0.5]);
+    face('#04bd04', [-1.5, -1], [1.5, -1], [1.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1], [-0.5, 0], [-1.5, 0]);
+    ctx.lineWidth = 0.45;
+    face('#bbbb5d', [-1.5, -0.79], [-1.5, -0.4], [-1.5, -0.4, 0.18], [-1.5, -0.79, 0.18]);
+    for (const a of [-0.5, 0.1]) face('#bbbb5d', [a, 1, 0.72], [a + 0.4, 1, 0.72], [a + 0.4, 0.5, 0.72], [a, 0.5, 0.72]);
+    for (const a of [-0.79, 0.79]) face(ink, [a - 0.085, -0.74], [a + 0.085, -0.74], [a + 0.085, -0.37], [a - 0.085, -0.37]);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(...point(-0.24, -0.24));
+    ctx.quadraticCurveTo(...point(0, -0.01), ...point(0.24, -0.24));
+    ctx.stroke();
+  }
+
+  const course = ['7WC', '8BR', 'XBG'];
+  const interval = 0.86;
+
+  function codeBlock(elapsed) {
+    const hit = Math.floor(elapsed / interval);
+    const age = elapsed - hit * interval;
+    const impact = hit >= 0 && hit < 3 ? landing(age) : 0;
+    ctx.save();
+    ctx.translate(214, -158 - 18 * impact);
+    ctx.fillStyle = '#8d4609';
+    ctx.fillRect(-53, -42, 106, 84);
+    ctx.fillStyle = '#e0800a';
+    ctx.fillRect(-48, -37, 96, 74);
+    ctx.fillStyle = '#fff4b5';
+    ctx.fillRect(-48, -37, 92, 67);
+    ctx.fillStyle = '#ffca35';
+    ctx.fillRect(-43, -31, 87, 61);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = '#905413';
+      ctx.fillRect((i - 1) * 25 - 9, -9, 18, 18);
+      ctx.fillStyle = i <= hit ? '#ffffff' : '#e0800a';
+      ctx.fillRect((i - 1) * 25 - 6, -6, 12, 12);
+    }
+    ctx.restore();
+    // 入力欄の内容は参照せず、「Try an example」と同じコースIDを使う。
+    ctx.font = 'bold 54px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < 3; i++) {
+      const x = 214 + (i - 1) * 164;
+      ctx.fillStyle = '#234990';
+      if (i > 0) ctx.fillRect(x - 91, -276, 18, 6);
+      if (hit < i) {
+        for (const dx of [-34, 0, 34]) ctx.fillRect(x + dx - 12, -255, 24, 6);
+        continue;
+      }
+      const amount = ease((elapsed - i * interval) / 0.31);
+      ctx.save();
+      ctx.translate(mix(214, x, amount), mix(-206, -270, amount) - 92 * amount * (1 - amount));
+      ctx.scale(amount, amount);
+      ctx.fillText(course[i], 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function drawAuthor(t, amount, image) {
+    const reveal = ease((Math.min(t, 4.65 - t) - 0.25) / 0.36);
+    ctx.translate(-200 - 14 * amount, -200 + 165 * amount);
+    if (!reveal) return ctx.drawImage(image, 0, 0);
+    const elapsed = t - 1.03;
+    let lift = 0;
+    for (let i = 0; i < 3; i++) {
+      const u = (elapsed - interval * i) / 0.33;
+      if (Math.abs(u) < 1) lift = 89 * (1 - u * u);
+    }
+    ctx.globalAlpha = reveal;
+    jumper(lift);
+    codeBlock(elapsed);
+    // 足元に残る緑色の画素を除き、水色の子の頭の縁を手前に描き直す。
+    ctx.globalAlpha = 1;
+    ctx.drawImage(image, 0, 43, 400, 357, 0, 43, 400, 357);
+    ctx.fillStyle = '#04bebe';
+    ctx.fillRect(188, 43, 59, 4);
+    ctx.strokeStyle = '#2560a4';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(188, 43.5);
+    ctx.lineTo(247, 44.8);
+    ctx.stroke();
+    if (reveal < 1) {
+      ctx.globalAlpha = 1 - reveal;
+      ctx.drawImage(image, 0, 0);
+    }
+  }
+
+  attach('.profile-icon', { width: 550, height: 770, duration: 4.65, still: 3.58, draw: drawAuthor });
 })();
