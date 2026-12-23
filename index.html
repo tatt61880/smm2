@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" sizes="152x152" href="./images/apple-touch-icon.png?2025.03.08">
   <link rel="stylesheet" href="./css/main.css">
   <script defer src="./src/header.js"></script>
+  <script defer src="./src/icons.js"></script>
   <script defer src="./src/core.js"></script>
   <script defer src="./src/main.js"></script>
 </head>
@@ -17,7 +18,9 @@
 <body>
   <main id="contents">
     <header class="app-header">
-      <img src="./images/apple-touch-icon.png?2025.03.08" width="40" height="40" alt="">
+      <button id="logo" class="icon-button" type="button" aria-label="Watch the 2 jump across the two Ms" disabled>
+        <img src="./images/apple-touch-icon.png?2025.03.08" width="40" height="40" alt="">
+      </button>
       <h1><a id="page-title">SMM2 Tool</a></h1>
       <span id="version-info"></span>
     </header>
@@ -124,6 +127,11 @@
     </section>
     <noscript><p class="noscript-note">Please enable JavaScript to extract codes and create viewer links.</p></noscript>
   </main>
+  <dialog id="icon-animation" aria-label="Icon animation">
+    <button type="button" class="icon-button" aria-label="Close animation">
+      <canvas aria-hidden="true"></canvas>
+    </button>
+  </dialog>
 </body>
 
 </html>
