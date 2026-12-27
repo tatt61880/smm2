@@ -132,6 +132,16 @@ p {
   background-color: #c0cbff;
 }
 
+.app-header:has(#page-title[href])::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  content: '';
+  border-top: 1px solid white;
+}
+
 .icon-button,
 .icon-button:disabled,
 .icon-button:hover:not(:disabled) {
