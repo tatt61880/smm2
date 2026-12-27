@@ -560,7 +560,9 @@ input[type='checkbox'] {
 }
 
 .url-item a {
-  display: block;
+  display: flex;
+  gap: 0.2em;
+  align-items: center;
   min-height: 44px;
   padding: 12px 0;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -582,6 +584,7 @@ input[type='checkbox'] {
 
 .app-footer a {
   display: inline-flex;
+  gap: 0.2em;
   align-items: center;
   min-height: 44px;
 }
@@ -745,12 +748,12 @@ input[type='checkbox'] {
   overflow-wrap: anywhere;
 }
 
-.profile-links a[target='_blank']::after {
+a[target='_blank']:not(.viewer-link)::after {
   content: '↗';
 }
 
 @supports (mask: none) {
-  .profile-links a[target='_blank']::after {
+  a[target='_blank']:not(.viewer-link)::after {
     flex: none;
     width: 1em;
     height: 1em;
