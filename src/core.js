@@ -106,7 +106,11 @@
   }
 
   function extractCodes(input) {
-    const text = input.normalize('NFKC').replace(/[\u2010-\u2015\u2212\uFE58\uFE63]/g, '-');
+    // Separate list items before NFKC turns circled numbers into ordinary digits.
+    const text = input
+      .replace(/[⓪①-⑳㉑-㉟㊱-㊿]/gu, '\n')
+      .normalize('NFKC')
+      .replace(/[\u2010-\u2015\u2212\uFE58\uFE63]/g, '-');
     const byCode = new Map();
     let occurrences = 0;
 

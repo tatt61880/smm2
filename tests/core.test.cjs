@@ -45,6 +45,16 @@ test('normalizes fullwidth letters, digits, hyphens, and spaces', () => {
   }
 });
 
+test('treats circled numbers as list markers even without spaces', () => {
+  const result = extractCodes('①7WC-8BR-XBG\n②XL2-72J-7GF');
+  assert.deepEqual(result.codes.map(({ code }) => code), ['7WC-8BR-XBG', 'XL2-72J-7GF']);
+  for (const marker of ['⓪', '①', '⑳', '㉑', '㉟', '㊱', '㊿']) {
+    assert.equal(firstEntry(`${marker}７ｗｃ－８ｂｒ－ｘｂｇ${marker}`).code, '7WC-8BR-XBG');
+    assert.deepEqual(extractCodes(`7WC${marker}8BR-XBG`).codes, []);
+  }
+  assert.deepEqual(extractCodes('１7WC-8BR-XBG').codes, []);
+});
+
 test('accepts common Unicode dashes and minus signs', () => {
   const separators = [
     '\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015',
