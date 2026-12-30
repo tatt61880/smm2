@@ -92,7 +92,7 @@ codes, viewer URLs, and unsupported viewer/type combinations.
 
 `npm run lint` validates HTML, applies ESLint and Stylelint fixes, and formats
 JavaScript and CSS with Prettier. Running `make` installs dependencies as needed
-and runs the tests and lint commands. The Pages workflow also runs the tests before publishing.
+and runs the tests and lint commands. The Pages workflow runs `npm run lint:check` without modifying files and only publishes commits that pass all checks, including formatting and tests.
 
 ### Files and deployment
 
