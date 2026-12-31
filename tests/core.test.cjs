@@ -12,9 +12,7 @@ function firstEntry(input) {
 
 test('distinguishes published course and maker codes', () => {
   // These examples are published in NintendoClients, Wizulus, and SMM2 Viewer.
-  const result = extractCodes(
-    '7WC-8BR-XBG 2J5-3K2-Y9G NGD-SJG-21H S11-N5L-HYF'
-  );
+  const result = extractCodes('7WC-8BR-XBG 2J5-3K2-Y9G NGD-SJG-21H S11-N5L-HYF');
   assert.deepEqual(
     result.codes.map(({ code, type }) => ({ code, type })),
     [
@@ -22,7 +20,7 @@ test('distinguishes published course and maker codes', () => {
       { code: '2J5-3K2-Y9G', type: 'course' },
       { code: 'NGD-SJG-21H', type: 'maker' },
       { code: 'S11-N5L-HYF', type: 'maker' },
-    ]
+    ],
   );
   assert.equal(result.occurrences, 4);
   assert.equal(result.duplicates, 0);
@@ -47,7 +45,10 @@ test('normalizes fullwidth letters, digits, hyphens, and spaces', () => {
 
 test('treats circled numbers as list markers even without spaces', () => {
   const result = extractCodes('①7WC-8BR-XBG\n②XL2-72J-7GF');
-  assert.deepEqual(result.codes.map(({ code }) => code), ['7WC-8BR-XBG', 'XL2-72J-7GF']);
+  assert.deepEqual(
+    result.codes.map(({ code }) => code),
+    ['7WC-8BR-XBG', 'XL2-72J-7GF'],
+  );
   for (const marker of ['⓪', '①', '⑳', '㉑', '㉟', '㊱', '㊿']) {
     assert.equal(firstEntry(`${marker}７ｗｃ－８ｂｒ－ｘｂｇ${marker}`).code, '7WC-8BR-XBG');
     assert.deepEqual(extractCodes(`7WC${marker}8BR-XBG`).codes, []);
@@ -56,10 +57,7 @@ test('treats circled numbers as list markers even without spaces', () => {
 });
 
 test('accepts common Unicode dashes and minus signs', () => {
-  const separators = [
-    '\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015',
-    '\u2212', '\uFE58', '\uFE63', '\uFF0D',
-  ];
+  const separators = ['\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015', '\u2212', '\uFE58', '\uFE63', '\uFF0D'];
   for (const separator of separators) {
     assert.equal(firstEntry(`7WC${separator}8BR${separator}XBG`).code, '7WC-8BR-XBG');
   }
@@ -72,25 +70,27 @@ test('accepts spaces and tabs between groups and around hyphens', () => {
 });
 
 test('deduplicates normalized codes, preserves first appearance, and counts repeats', () => {
-  const result = extractCodes(
-    'ngdsjg21h\n7WC-8BR-XBG\nＮＧＤ－ＳＪＧ－２１Ｈ\n7wc 8br xbg\n2J5-3K2-Y9G\n7WC8BRXBG'
+  const result = extractCodes('ngdsjg21h\n7WC-8BR-XBG\nＮＧＤ－ＳＪＧ－２１Ｈ\n7wc 8br xbg\n2J5-3K2-Y9G\n7WC8BRXBG');
+  assert.deepEqual(
+    result.codes.map(({ code, count }) => ({ code, count })),
+    [
+      { code: 'NGD-SJG-21H', count: 2 },
+      { code: '7WC-8BR-XBG', count: 3 },
+      { code: '2J5-3K2-Y9G', count: 1 },
+    ],
   );
-  assert.deepEqual(result.codes.map(({ code, count }) => ({ code, count })), [
-    { code: 'NGD-SJG-21H', count: 2 },
-    { code: '7WC-8BR-XBG', count: 3 },
-    { code: '2J5-3K2-Y9G', count: 1 },
-  ]);
   assert.equal(result.occurrences, 6);
   assert.equal(result.duplicates, 3);
 });
 
 test('finds codes inside viewer URLs and Japanese sentences', () => {
   const result = extractCodes(
-    'このコース7WC-8BR-XBGです。\nhttps://smm2.wizul.us/smm2/maker/NGD-SJG-21H?tab=levels\nhttps://mm2list.cyzon.us/cached-view/2J53K2Y9G'
+    'このコース7WC-8BR-XBGです。\nhttps://smm2.wizul.us/smm2/maker/NGD-SJG-21H?tab=levels\nhttps://mm2list.cyzon.us/cached-view/2J53K2Y9G',
   );
-  assert.deepEqual(result.codes.map(({ code }) => code), [
-    '7WC-8BR-XBG', 'NGD-SJG-21H', '2J5-3K2-Y9G',
-  ]);
+  assert.deepEqual(
+    result.codes.map(({ code }) => code),
+    ['7WC-8BR-XBG', 'NGD-SJG-21H', '2J5-3K2-Y9G'],
+  );
 });
 
 test('allows prose separated from a code by a dash', () => {
@@ -107,20 +107,33 @@ test('keeps complete codes separated by a dash, including compact forms', () => 
     '7WC8BRXBG - XL2-72J-7GF',
     '7WC8BR-XBG - XL272J-7GF',
   ]) {
-    assert.deepEqual(extractCodes(input).codes.map(({ code }) => code), [
-      '7WC-8BR-XBG', 'XL2-72J-7GF',
-    ], input);
+    assert.deepEqual(
+      extractCodes(input).codes.map(({ code }) => code),
+      ['7WC-8BR-XBG', 'XL2-72J-7GF'],
+      input,
+    );
   }
 });
 
 test('does not repair forbidden letters or extract fragments of longer identifiers', () => {
   const inputs = [
-    'AWC-8BR-XBG', '7EC-8BR-XBG', '7WI-8BR-XBG',
-    '7WC-OBR-XBG', '7WC-8UR-XBG', '7WC-8BR-XBZ',
-    'A7WC8BRXBG', '7WC8BRXBGA', 'B7WC-8BR-XBG', '7WC-8BR-XBG9',
-    '_7WC-8BR-XBG', '7WC-8BR-XBG_', '7WC8BRXBGXYZ',
-    '000-7WC-8BR-XBG', '7WC-8BR-XBG-000',
-    '000 - 7WC - 8BR - XBG', '7WC - 8BR - XBG - 000',
+    'AWC-8BR-XBG',
+    '7EC-8BR-XBG',
+    '7WI-8BR-XBG',
+    '7WC-OBR-XBG',
+    '7WC-8UR-XBG',
+    '7WC-8BR-XBZ',
+    'A7WC8BRXBG',
+    '7WC8BRXBGA',
+    'B7WC-8BR-XBG',
+    '7WC-8BR-XBG9',
+    '_7WC-8BR-XBG',
+    '7WC-8BR-XBG_',
+    '7WC8BRXBGXYZ',
+    '000-7WC-8BR-XBG',
+    '7WC-8BR-XBG-000',
+    '000 - 7WC - 8BR - XBG',
+    '7WC - 8BR - XBG - 000',
   ];
   for (const input of inputs) {
     assert.deepEqual(extractCodes(input).codes, [], input);
@@ -145,23 +158,35 @@ test('returns empty results for empty input or text without a code', () => {
 });
 
 test('generates the exact course URLs for the three viewers and the thumbnail', () => {
-  const links = getLinks(firstEntry('7WC-8BR-XBG'), viewers.map(({ id }) => id));
-  assert.deepEqual(links.map(({ viewerId, url }) => ({ viewerId, url })), [
-    { viewerId: 'wizulus', url: 'https://smm2.wizul.us/smm2/level/7WC-8BR-XBG' },
-    { viewerId: 'smm2-viewer', url: 'https://www.smm2-viewer.com/courses/7WC-8BR-XBG' },
-    { viewerId: 'cyzon', url: 'https://mm2list.cyzon.us/cached-view/7WC8BRXBG' },
-    { viewerId: 'thumbnail', url: 'https://tgrcode.com/mm2/level_entire_thumbnail/7WC8BRXBG' },
-  ]);
+  const links = getLinks(
+    firstEntry('7WC-8BR-XBG'),
+    viewers.map(({ id }) => id),
+  );
+  assert.deepEqual(
+    links.map(({ viewerId, url }) => ({ viewerId, url })),
+    [
+      { viewerId: 'wizulus', url: 'https://smm2.wizul.us/smm2/level/7WC-8BR-XBG' },
+      { viewerId: 'smm2-viewer', url: 'https://www.smm2-viewer.com/courses/7WC-8BR-XBG' },
+      { viewerId: 'cyzon', url: 'https://mm2list.cyzon.us/cached-view/7WC8BRXBG' },
+      { viewerId: 'thumbnail', url: 'https://tgrcode.com/mm2/level_entire_thumbnail/7WC8BRXBG' },
+    ],
+  );
 });
 
 test('generates maker destinations without generating a course thumbnail', () => {
   const entry = firstEntry('NGD-SJG-21H');
-  const links = getLinks(entry, viewers.map(({ id }) => id));
-  assert.deepEqual(links.map(({ viewerId, url }) => ({ viewerId, url })), [
-    { viewerId: 'wizulus', url: 'https://smm2.wizul.us/smm2/maker/NGD-SJG-21H' },
-    { viewerId: 'smm2-viewer', url: 'https://www.smm2-viewer.com/players/NGD-SJG-21H' },
-    { viewerId: 'cyzon', url: 'https://mm2list.cyzon.us/search/by_maker/NGDSJG21H' },
-  ]);
+  const links = getLinks(
+    entry,
+    viewers.map(({ id }) => id),
+  );
+  assert.deepEqual(
+    links.map(({ viewerId, url }) => ({ viewerId, url })),
+    [
+      { viewerId: 'wizulus', url: 'https://smm2.wizul.us/smm2/maker/NGD-SJG-21H' },
+      { viewerId: 'smm2-viewer', url: 'https://www.smm2-viewer.com/players/NGD-SJG-21H' },
+      { viewerId: 'cyzon', url: 'https://mm2list.cyzon.us/search/by_maker/NGDSJG21H' },
+    ],
+  );
   assert.deepEqual(getLinks(entry, ['thumbnail']), []);
 });
 
@@ -171,7 +196,7 @@ test('honors the selected viewers and ignores unknown or repeated IDs', () => {
   assert.deepEqual(getLinks(entry, ['unknown-viewer']), []);
   assert.deepEqual(
     getLinks(entry, ['unknown-viewer', 'cyzon', 'cyzon']).map(({ url }) => url),
-    ['https://mm2list.cyzon.us/cached-view/7WC8BRXBG']
+    ['https://mm2list.cyzon.us/cached-view/7WC8BRXBG'],
   );
 });
 
@@ -201,7 +226,10 @@ test('prefers a valid code in prose over two overlapping false matches', () => {
 
 test('keeps a separate typo alongside a valid code in prose', () => {
   const result = extractCodes('Try 7WC-8BR-XBG 100 pts\n7WC-8BR-XXG');
-  assert.deepEqual(result.codes.map(({ code }) => code), ['7WC-8BR-XBG', '7WC-8BR-XXG']);
+  assert.deepEqual(
+    result.codes.map(({ code }) => code),
+    ['7WC-8BR-XBG', '7WC-8BR-XXG'],
+  );
   assert.equal(hasValidChecksum(result.codes[1].rawCode), false);
 });
 
@@ -209,7 +237,11 @@ test('accepts dashes between complete codes with spaces inside', () => {
   for (const a of ['7WC-8BR-XBG', '7WC8BRXBG', '7WC 8BR XBG', '7WC 8BR-XBG']) {
     for (const b of ['XL2-72J-7GF', 'XL272J7GF', 'XL2 72J 7GF', 'XL2-72J 7GF']) {
       const text = a + ' - ' + b;
-      assert.deepEqual(extractCodes(text).codes.map(({ rawCode }) => rawCode), ['7WC8BRXBG', 'XL272J7GF'], text);
+      assert.deepEqual(
+        extractCodes(text).codes.map(({ rawCode }) => rawCode),
+        ['7WC8BRXBG', 'XL272J7GF'],
+        text,
+      );
     }
   }
 });
