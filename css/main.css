@@ -16,7 +16,8 @@
 
 body {
   min-width: 280px;
-  margin: 0;
+  max-width: 1000px;
+  margin: 0 auto;
 }
 
 button,
@@ -91,12 +92,9 @@ button:hover:not(:disabled) {
 }
 
 #contents {
-  width: min(100% - 40px, 960px);
-  padding-bottom: 24px;
-  margin: 0 auto;
+  padding: 12px 20px 24px;
 }
 
-.app-footer,
 .section-heading,
 .input-actions,
 .result-actions,
@@ -108,7 +106,6 @@ button:hover:not(:disabled) {
   align-items: center;
 }
 
-.app-footer,
 .section-heading,
 .result-options {
   justify-content: space-between;
@@ -261,13 +258,28 @@ h1 {
   transform: translateX(-50%);
 }
 
+.tool-intro {
+  margin-bottom: 16px;
+  border-bottom: 1px solid #dce4ef;
+}
+
+.tool-intro a {
+  display: inline-flex;
+  gap: 0.2em;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
+}
+
 .subtitle {
-  margin: 12px 2px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75em;
   font-size: 0.9375rem;
   color: #52627a;
 }
 
-.subtitle span {
+.subtitle [aria-hidden] {
   padding: 0 3px;
   color: #255fd5;
 }
@@ -585,20 +597,6 @@ input[type='checkbox'] {
   padding-top: 12px;
 }
 
-.app-footer {
-  gap: 8px 20px;
-  padding: 18px 2px 0;
-  font-size: 0.75rem;
-  color: #65748a;
-}
-
-.app-footer a {
-  display: inline-flex;
-  gap: 0.2em;
-  align-items: center;
-  min-height: 44px;
-}
-
 .noscript-note {
   padding: 16px;
   margin-top: 16px;
@@ -609,7 +607,7 @@ input[type='checkbox'] {
 
 @media (width <= 640px) {
   #contents {
-    width: min(100% - 24px, 960px);
+    padding-inline: 12px;
   }
 
   .panel {
