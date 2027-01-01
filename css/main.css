@@ -49,13 +49,16 @@ a:hover {
 }
 
 button {
-  min-height: 44px;
-  padding: 9px 15px;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
   color: #24466f;
   cursor: pointer;
+}
+
+button:not(:where(.icon-button)) {
+  min-height: 44px;
+  padding: 9px 15px;
   background-color: #ffffff;
   border: 1px solid #b8c8dc;
   border-radius: 8px;
@@ -64,11 +67,14 @@ button {
 button:disabled {
   color: #718096;
   cursor: default;
+}
+
+button:not(:where(.icon-button)):disabled {
   background-color: #f0f3f7;
   border-color: #dbe2eb;
 }
 
-button:hover:not(:disabled) {
+button:not(:where(.icon-button)):enabled:hover {
   background-color: #edf4ff;
   border-color: #779bcb;
 }
@@ -79,7 +85,7 @@ button:hover:not(:disabled) {
   border-color: #255fd5;
 }
 
-.button-primary:hover:not(:disabled) {
+.button-primary:enabled:hover {
   color: #ffffff;
   background-color: #194db5;
   border-color: #194db5;
@@ -145,12 +151,9 @@ p {
   border-top: 1px solid white;
 }
 
-.icon-button,
-.icon-button:disabled,
-.icon-button:hover:not(:disabled) {
+.icon-button {
   display: block;
   flex: none;
-  min-height: 0;
   padding: 0;
   appearance: none;
   touch-action: manipulation;
