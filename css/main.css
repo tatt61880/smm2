@@ -697,9 +697,13 @@ input[type='checkbox'] {
 }
 
 #author-heading {
-  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
   margin-top: 12px;
-  font-size: 1.15rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
   color: #000055;
   background-color: #e8edff;
 }
