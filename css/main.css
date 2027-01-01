@@ -610,7 +610,12 @@ input[type='checkbox'] {
 
 @media (width <= 640px) {
   #contents {
-    padding-inline: 12px;
+    padding: 12px 0 0;
+  }
+
+  .panel,
+  .noscript-note {
+    margin-inline: 12px;
   }
 
   .panel {
@@ -696,6 +701,12 @@ input[type='checkbox'] {
   font-size: 1.15rem;
   color: #000055;
   background-color: #e8edff;
+}
+
+@media (width <= 640px) {
+  #author-heading {
+    padding: 6px 10px;
+  }
 }
 
 .profile {
